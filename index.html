@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alamanese</title>
+
+<style>
+body {
+    background:#8a0000;
+    color:white;
+    font-family:Arial;
+    margin:0; padding:0;
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+#lock, #translator, #secret, #logs {
+    text-align:center;
+}
+
+input, textarea {
+    padding:10px;
+    width:220px;
+    border-radius:6px;
+    border:2px solid #ff4d4d;
+    background:#330000;
+    color:white;
+}
+
+button {
+    padding:10px 16px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    background:#ff4d4d;
+    color:white;
+    margin-left:8px;
+}
+
+#translator, #secret, #logs {
+    position:absolute;
+    right:-100%;
+    top:0;
+    width:100%;
+    height:100%;
+    background:#660000;
+    transition:right 0.6s ease;
+    padding:20px;
+    box-sizing:border-box;
+    overflow-y:auto;
+}
+
+textarea {
+    width:100%;
+    height:120px;
+    margin-top:10px;
+}
+
+.panelTitle {
+    font-size:26px;
+    margin-bottom:10px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="lock">
+    <h3>enter password // null</h3>
+    <input id="pw">
+    <br><br>
+    <button onclick="enter()">Enter</button>
+    <div id="msg"></div>
+</div>
+
+<!-- TRANSLATOR PANEL -->
+<div id="translator">
+    <h2 class="panelTitle">Alamanese Translator</h2>
+
+    <textarea id="encodeInput" placeholder="Type English here..."></textarea>
+    <button onclick="encode()">Encode →</button>
+
+    <div style="display:flex; align-items:center; margin-top:10px;">
+        <textarea id="encodeOutput" placeholder="Alamanese output..." style="flex:1;"></textarea>
+        <button onclick="copyEncoded()">Copy</button>
+    </div>
+
+    <br><br>
+
+    <h2 class="panelTitle">Alamanese → English Decoder</h2>
+
+    <textarea id="decodeInput" placeholder="Paste Alamanese here..."></textarea>
+    <button onclick="decode()">Decode →</button>
+
+    <div style="display:flex; align-items:center; margin-top:10px;">
+        <textarea id="decodeOutput" placeholder="English output..." style="flex:1;"></textarea>
+        <button onclick="copyDecoded()">Copy</button>
+    </div>
+</div>
+
+<script>
+/* PASSWORDS */
+const PASS_MAIN = "alama02";
+
+/* SHOW PANELS */
+function showPanel(id){
+    document.getElementById(id).style.right = "0";
+}
+
+/* LOGIN */
+function enter(){
+    let v = document.getElementById("pw").value.trim();
+    let msg = document.getElementById("msg");
+
+    if(v === PASS_MAIN){
+        msg.textContent = "Access granted";
+        setTimeout(()=> showPanel("translator"),500);
+    } else {
+        msg.textContent = "Password wrong";
+        setTimeout(()=> msg.textContent="",2500);
+    }
+}
+
+/* CIPHER MAP */
+const map = {
+    a:"j", b:"m", c:"l", d:"x", e:"t",
+    f:"r", g:"c", h:"v", i:"d", j:"f",
+    k:"s", l:"a", m:"w", n:"z", o:"p",
+    p:"e", q:"g", r:"q", s:"y", t:"u",
+    u:"n", v:"o", w:"k", x:"h", y:"i",
+    z:"bu"
+};
+
+/* Build reverse map */
+let rev = {};
+for(let k in map){
+    rev[ map[k] ] = k;
+}
+
+/* ENCODER */
+function encode(){
+    let t = document.getElementById("encodeInput").value.toLowerCase();
+    let out = "";
+
+    for(let i=0;i<t.length;i++){
+        let ch = t[i];
+        if(map[ch]) out += map[ch];
+        else out += ch;
+    }
+
+    document.getElementById("encodeOutput").value = out;
+}
+
+/* DECODER */
+function decode(){
+    let t = document.getElementById("decodeInput").value.toLowerCase();
+    let out = "";
+    let i = 0;
+
+    while(i < t.length){
+        if(t[i] === "b" && t[i+1] === "u"){
+            out += "z";
+            i += 2;
+            continue;
+        }
+
+        let pair = t[i];
+        if(rev[pair]) out += rev[pair];
+        else out += pair;
+
+        i++;
+    }
+
+    document.getElementById("decodeOutput").value = out;
+}
+
+/* COPY BUTTONS */
+function copyEncoded(){
+    navigator.clipboard.writeText(document.getElementById("encodeOutput").value);
+}
+
+function copyDecoded(){
+    navigator.clipboard.writeText(document.getElementById("decodeOutput").value);
+}
+</script>
+
+</body>
+</html>
